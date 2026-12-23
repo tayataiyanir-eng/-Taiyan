@@ -1,0 +1,14 @@
+{
+  "name": "taya",
+  "version": "0.5.0",
+  "private": true,
+  "description": "خدمات تعمیر موبایل تایا — ثبت سفارش، پیگیری و مدیریت",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node db.js && node server.js",
+    "init-db": "node db.js",
+    "test": "node --test"
+  }
+}

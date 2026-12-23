@@ -44,8 +44,13 @@ function checkPassword(password, stored) {
 
 function ensureAdmin(db, phone, password) {
   if (db.prepare("SELECT 1 FROM users WHERE role='admin'").get()) return false;
-  if (!/^09\d{9}$/.test(phone || '') || (password || '').length < 10)
-    throw new Error('ADMIN_PHONE و ADMIN_PASSWORD (حداقل ۱۰ نویسه) را در .env بنویسید');
+  phone = String(phone || '').replace(/[۰-۹٠-٩]/g, c => c.charCodeAt(0) & 15).replace(/\D/g, '').replace(/^(0098|98)?(?=9\d{9}$)/, '0');
+  const problems = [];
+  if (!phone) problems.push('ADMIN_PHONE is MISSING');
+  else if (!/^09\d{9}$/.test(phone)) problems.push(`ADMIN_PHONE is WRONG: ${phone.length} digits (need 11, starting with 09)`);
+  if (!password) problems.push('ADMIN_PASSWORD is MISSING');
+  else if (password.length < 10) problems.push(`ADMIN_PASSWORD is TOO SHORT: ${password.length} characters (need 10)`);
+  if (problems.length) throw new Error(problems.join(' | '));
   db.prepare("INSERT INTO users(phone,password_hash,role) VALUES(?,?,'admin')").run(phone, hashPassword(password));
   return true;
 }
